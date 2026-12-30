@@ -1,0 +1,30 @@
+
+name: Build EXE
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install pywebview pyinstaller
+      - name: Build
+        shell: pwsh
+        run: |
+          $file = Get-ChildItem -Recurse -File |
+            Where-Object { $_.Name -match '^converter( \(\d+\))?\.pyw?$' } |
+            Sort-Object LastWriteTime | Select-Object -Last 1
+          if (-not $file) {
+            Write-Host "Файлы в репозитории:"
+            git ls-files
+            throw "converter.pyw не загружен в репозиторий"
+          }
+          Write-Host "Собираю $($file.FullName)"
+          pyinstaller --onefile --noconsole --name Converter "$($file.FullName)"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: Converter
+          path: dist/Converter.exe
+          if-no-files-found: error
