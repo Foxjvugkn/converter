@@ -1,4 +1,5 @@
-
+Main
+ · YML
 name: Build EXE
 on: [push, workflow_dispatch]
 jobs:
@@ -13,6 +14,9 @@ jobs:
       - name: Build
         shell: pwsh
         run: |
+          Get-ChildItem -File -Filter *.zip | ForEach-Object {
+            Expand-Archive $_.FullName -DestinationPath "unzipped/$($_.BaseName)" -Force
+          }
           $file = Get-ChildItem -Recurse -File |
             Where-Object { $_.Name -match '^converter( \(\d+\))?\.pyw?$' } |
             Sort-Object LastWriteTime | Select-Object -Last 1
